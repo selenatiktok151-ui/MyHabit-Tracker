@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker & Kalkulator WIB</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glow-emerald {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between pb-12">
+
+    <!-- Top Bar / Header -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+                    <i class="fa-solid fa-calendar-check text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white tracking-tight">Daily Habit Tracker</h1>
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        WIB (Waktu Indonesia Barat) Reset Dashboard
+                    </p>
+                </div>
+            </div>
+
+            <!-- Time & Reset Timer Widget -->
+            <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 px-4 py-2 rounded-xl text-right">
+                <div>
+                    <div id="wib-clock" class="text-lg font-mono font-bold text-emerald-400">00:00:00 WIB</div>
+                    <div id="wib-date" class="text-xs text-slate-400">Kamis, 1 Jan 2026</div>
+                </div>
+                <div class="h-8 w-px bg-slate-800"></div>
+                <div class="text-left">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Reset Otomatis</div>
+                    <div id="reset-countdown" class="text-xs font-mono text-amber-400 font-semibold">00j 00m 00d</div>
+                </div>
+                <button onclick="manualReset()" title="Reset Manual" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                    <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 w-full space-y-8 flex-grow">
+
+        <!-- Progress Overview -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Overall Progress Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400">Total Progres Hari Ini</span>
+                        <h3 id="overall-percent" class="text-3xl font-extrabold text-white mt-0.5">0%</h3>
+                    </div>
+                    <span class="p-2 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-lg">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                    <div id="overall-progress-bar" class="bg-gradient-to-r from-blue-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Produktif Score -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <span class="text-xs font-medium text-emerald-400 font-semibold">Kategori Produktif</span>
+                        <h3 id="productive-count" class="text-2xl font-bold text-white mt-0.5">0 / 7 selesai</h3>
+                    </div>
+                    <span class="p-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div id="productive-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Hiburan Score -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <span class="text-xs font-medium text-purple-400 font-semibold">Kategori Hiburan</span>
+                        <h3 id="entertainment-count" class="text-2xl font-bold text-white mt-0.5">0 / 3 selesai</h3>
+                    </div>
+                    <span class="p-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-lg">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div id="entertainment-bar" class="bg-purple-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUKTIF SECTION -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-2 h-6 bg-emerald-500 rounded-full"></div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-emerald-400"></i> Produktif
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                <!-- 1. Kerja 8 Jam (Checklist Per Jam dengan Auto-Catat Waktu) -->
+                <div id="card-kerja" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 space-y-3 lg:col-span-3">
+                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl text-blue-400">
+                                <i class="fa-solid fa-briefcase text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Kerja 8 Jam (Checklist per Jam)</h3>
+                                <p class="text-xs text-slate-400" id="kerja-summary">0 dari 8 Jam Selesai</p>
+                            </div>
+                        </div>
+                        <span id="kerja-badge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-800 text-slate-400 border border-slate-700">0 / 8 Jam</span>
+                    </div>
+
+                    <!-- 8 Hours Checklist Grid -->
+                    <div id="kerja-hours-container" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-1">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- 2. Sholat 5 Waktu -->
+                <div id="card-sholat" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 space-y-3 lg:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
+                                <i class="fa-solid fa-mosque text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Sholat 5 Waktu</h3>
+                                <p class="text-xs text-slate-400" id="sholat-status-text">0/5 Sholat Terlaksana</p>
+                            </div>
+                        </div>
+                        <span id="sholat-badge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-800 text-slate-400 border border-slate-700">Belum Lengkap</span>
+                    </div>
+
+                    <!-- Interactive Prayer Pills -->
+                    <div class="grid grid-cols-5 gap-2 pt-1">
+                        <button onclick="togglePrayer('subuh')" id="prayer-subuh" class="prayer-btn py-2 px-1 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 text-xs font-medium text-center transition-all">
+                            Subuh
+                        </button>
+                        <button onclick="togglePrayer('dzuhur')" id="prayer-dzuhur" class="prayer-btn py-2 px-1 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 text-xs font-medium text-center transition-all">
+                            Dzuhur
+                        </button>
+                        <button onclick="togglePrayer('ashar')" id="prayer-ashar" class="prayer-btn py-2 px-1 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 text-xs font-medium text-center transition-all">
+                            Ashar
+                        </button>
+                        <button onclick="togglePrayer('maghrib')" id="prayer-maghrib" class="prayer-btn py-2 px-1 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 text-xs font-medium text-center transition-all">
+                            Maghrib
+                        </button>
+                        <button onclick="togglePrayer('isya')" id="prayer-isya" class="prayer-btn py-2 px-1 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 text-xs font-medium text-center transition-all">
+                            Isya
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Minum 8 Gelas -->
+                <div id="card-minum" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 space-y-3 lg:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-cyan-400">
+                                <i class="fa-solid fa-glass-water text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Minum 8 Gelas Air</h3>
+                                <p class="text-xs text-slate-400" id="water-count-text">0 dari 8 Gelas (0 ml)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <button onclick="changeWater(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition-colors">-</button>
+                            <button onclick="changeWater(1)" class="w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold text-sm flex items-center justify-center transition-colors">+</button>
+                        </div>
+                    </div>
+                    <!-- Water Icons Tracker -->
+                    <div class="flex justify-between items-center bg-slate-950 p-2.5 rounded-xl border border-slate-800/80">
+                        <div id="water-cups-container" class="flex justify-between w-full px-1">
+                            <!-- 8 glass icons generated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Baca Buku -->
+                <div id="card-baca" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400">
+                                <i class="fa-solid fa-book-open text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Baca Buku</h3>
+                                <p class="text-xs text-slate-400">Pengembangan Diri</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Status Target</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-baca" onchange="toggleHabit('baca')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 5. Bikin Konten -->
+                <div id="card-konten" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400">
+                                <i class="fa-solid fa-photo-film text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Bikin Konten</h3>
+                                <p class="text-xs text-slate-400">Kreativitas & Growth</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Status Target</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-konten" onchange="toggleHabit('konten')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 6. Olahraga -->
+                <div id="card-olahraga" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-400">
+                                <i class="fa-solid fa-dumbbell text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Olahraga</h3>
+                                <p class="text-xs text-slate-400">Kebugaran Fisik</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Status Target</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-olahraga" onchange="toggleHabit('olahraga')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 7. Jurnaling -->
+                <div id="card-jurnaling" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-teal-500/10 border border-teal-500/20 rounded-xl text-teal-400">
+                                <i class="fa-solid fa-pen-to-square text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-100">Jurnaling</h3>
+                                <p class="text-xs text-slate-400">Refleksi Pikiran</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Status Target</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-jurnaling" onchange="toggleHabit('jurnaling')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- HIBURAN SECTION -->
+        <section class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-2 h-6 bg-purple-500 rounded-full"></div>
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-purple-400"></i> Hiburan & Games
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <!-- Mobile Legends -->
+                <div id="card-ml" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-indigo-400">
+                            <i class="fa-solid fa-shield-halved text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-100">Mobile Legends</h3>
+                            <p class="text-xs text-slate-400">Gaming Session</p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Selesai/Main</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-ml" onchange="toggleHabit('ml')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Smash Legends -->
+                <div id="card-smash" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-3 bg-violet-500/10 border border-violet-500/20 rounded-xl text-violet-400">
+                            <i class="fa-solid fa-burst text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-100">Smash Legends</h3>
+                            <p class="text-xs text-slate-400">Action Brawler</p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Selesai/Main</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-smash" onchange="toggleHabit('smash')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Catur -->
+                <div id="card-catur" class="bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-3 bg-fuchsia-500/10 border border-fuchsia-500/20 rounded-xl text-fuchsia-400">
+                            <i class="fa-solid fa-chess-knight text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-100">Catur</h3>
+                            <p class="text-xs text-slate-400">Asah Otak / Chess</p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Selesai/Main</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="check-catur" onchange="toggleHabit('catur')" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION UTILITAS BAWAH: KALKULATOR & STOPWATCH -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto pt-2">
+            <!-- Kalkulator Matematika Sederhana -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-2">
+                        <div class="p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-400">
+                            <i class="fa-solid fa-calculator text-base"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-100 text-sm tracking-wide">Kalkulator Matematika Sederhana</h3>
+                    </div>
+                    <span class="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-1 rounded border border-slate-800">Quick Calc</span>
+                </div>
+
+                <!-- Calculator Display -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-4 text-right">
+                    <div id="calc-history" class="text-xs text-slate-500 h-4 font-mono overflow-hidden"></div>
+                    <div id="calc-display" class="text-2xl font-mono font-bold text-white tracking-wider truncate">0</div>
+                </div>
+
+                <!-- Calculator Keypad Grid -->
+                <div class="grid grid-cols-4 gap-2 text-sm font-semibold">
+                    <button onclick="calcClear()" class="p-3 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 transition-all">C</button>
+                    <button onclick="calcDelete()" class="p-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all"><i class="fa-solid fa-backspace"></i></button>
+                    <button onclick="calcOp('%')" class="p-3 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700 transition-all">%</button>
+                    <button onclick="calcOp('/')" class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all">÷</button>
+
+                    <button onclick="calcNum('7')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">7</button>
+                    <button onclick="calcNum('8')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">8</button>
+                    <button onclick="calcNum('9')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">9</button>
+                    <button onclick="calcOp('*')" class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all">×</button>
+
+                    <button onclick="calcNum('4')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">4</button>
+                    <button onclick="calcNum('5')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">5</button>
+                    <button onclick="calcNum('6')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">6</button>
+                    <button onclick="calcOp('-')" class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all">-</button>
+
+                    <button onclick="calcNum('1')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">1</button>
+                    <button onclick="calcNum('2')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">2</button>
+                    <button onclick="calcNum('3')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">3</button>
+                    <button onclick="calcOp('+')" class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all">+</button>
+
+                    <button onclick="calcNum('0')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all col-span-2">0</button>
+                    <button onclick="calcNum('.')" class="p-3 rounded-xl bg-slate-950 text-slate-200 hover:bg-slate-800 border border-slate-800 transition-all">.</button>
+                    <button onclick="calcEquals()" class="p-3 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition-all">=</button>
+                </div>
+            </div>
+
+            <!-- Stopwatch Sederhana & Lap Timer -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="p-2 bg-purple-500/10 border border-purple-500/20 rounded-lg text-purple-400">
+                                <i class="fa-solid fa-stopwatch text-base"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-100 text-sm tracking-wide">Stopwatch & Timer</h3>
+                        </div>
+                        <span class="text-[10px] text-purple-400 font-mono bg-purple-500/10 px-2 py-1 rounded border border-purple-500/20">Precision</span>
+                    </div>
+
+                    <!-- Stopwatch Display -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 text-center my-2 shadow-inner">
+                        <div id="sw-display" class="text-4xl sm:text-5xl font-mono font-bold text-purple-400 tracking-wider">00:00:00<span class="text-xl text-purple-500/70">.0</span></div>
+                    </div>
+
+                    <!-- Lap Times Container -->
+                    <div id="sw-laps-container" class="max-h-28 overflow-y-auto space-y-1 my-3 pr-1 text-xs font-mono text-slate-400 border-t border-slate-800/80 pt-2 hidden">
+                        <!-- Lap items generated via JS -->
+                    </div>
+                </div>
+
+                <!-- Stopwatch Controls -->
+                <div class="grid grid-cols-3 gap-2 mt-4">
+                    <button id="sw-start-btn" onclick="toggleStopwatch()" class="py-3 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+                        <i id="sw-start-icon" class="fa-solid fa-play"></i>
+                        <span id="sw-start-text">Mulai</span>
+                    </button>
+
+                    <button onclick="recordLap()" class="py-3 px-3 rounded-xl bg-purple-500/20 text-purple-300 font-semibold hover:bg-purple-500/30 transition-all flex items-center justify-center gap-1.5 border border-purple-500/30 text-xs sm:text-sm">
+                        <i class="fa-solid fa-flag"></i>
+                        <span>Lap</span>
+                    </button>
+
+                    <button onclick="resetStopwatch()" class="py-3 px-3 rounded-xl bg-slate-800 text-slate-300 font-semibold hover:bg-slate-700 transition-all flex items-center justify-center gap-1.5 border border-slate-700 text-xs sm:text-sm">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-800 border border-slate-700 text-slate-200 px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-3 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg" class="text-sm font-medium">Reset otomatis berhasil dilaksanakan.</span>
+    </div>
+
+    <script>
+        // Default Habit Data Structure
+        const DEFAULT_STATE = {
+            lastResetDate: '', // Format YYYY-MM-DD in WIB
+            kerjaHours: [
+                { checked: false, time: '' },
+                { checked: false, time: '' },
+                { checked: false, time: '' },
+                { checked: false, time: '' },
+                { checked: false, time: '' },
+                { checked: false, time: '' },
+                { checked: false, time: '' },
+                { checked: false, time: '' }
+            ],
+            habits: {
+                baca: false,
+                konten: false,
+                olahraga: false,
+                jurnaling: false,
+                ml: false,
+                smash: false,
+                catur: false
+            },
+            prayers: {
+                subuh: false,
+                dzuhur: false,
+                ashar: false,
+                maghrib: false,
+                isya: false
+            },
+            waterCount: 0 // 0 to 8
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+        // Get current YYYY-MM-DD string formatted in Asia/Jakarta timezone
+        function getWIBDateString() {
+            const now = new Date();
+            const options = { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' };
+            const formatter = new Intl.DateTimeFormat('en-CA', options); // returns YYYY-MM-DD
+            return formatter.format(now);
+        }
+
+        // Get time components in WIB
+        function getWIBTimeComponents() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Jakarta', hour12: false });
+            const dateStr = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+            const [h, m, s] = timeStr.split(':').map(Number);
+            return { h, m, s, timeStr, dateStr };
+        }
+
+        function checkAutoReset() {
+            const currentWIBDate = getWIBDateString();
+            
+            if (state.lastResetDate !== currentWIBDate) {
+                // If the stored WIB date differs from current WIB date, perform midnight reset!
+                state.kerjaHours = DEFAULT_STATE.kerjaHours.map(i => ({...i}));
+                state.habits = { ...DEFAULT_STATE.habits };
+                state.prayers = { ...DEFAULT_STATE.prayers };
+                state.waterCount = 0;
+                state.lastResetDate = currentWIBDate;
+                saveState();
+                showToast("Hari baru WIB! Habit tracker telah di-reset.", "fa-arrows-rotate", "text-amber-400");
+            }
+        }
+
+        function manualReset() {
+            state.kerjaHours = DEFAULT_STATE.kerjaHours.map(i => ({...i}));
+            state.habits = { ...DEFAULT_STATE.habits };
+            state.prayers = { ...DEFAULT_STATE.prayers };
+            state.waterCount = 0;
+            state.lastResetDate = getWIBDateString();
+            saveState();
+            renderUI();
+            showToast("Tracker berhasil di-reset secara manual.", "fa-circle-check", "text-emerald-400");
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('habit_tracker_wib_db');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...DEFAULT_STATE, ...parsed };
+                    if (!Array.isArray(state.kerjaHours) || state.kerjaHours.length !== 8) {
+                        state.kerjaHours = DEFAULT_STATE.kerjaHours.map(i => ({...i}));
+                    }
+                } catch(e) {
+                    console.error("Failed to parse state", e);
+                }
+            }
+            checkAutoReset();
+        }
+
+        function saveState() {
+            localStorage.setItem('habit_tracker_wib_db', JSON.stringify(state));
+        }
+
+        function updateClockAndCountdown() {
+            const { h, m, s, timeStr, dateStr } = getWIBTimeComponents();
+            
+            // Update Clock Display
+            document.getElementById('wib-clock').innerText = `${timeStr} WIB`;
+            document.getElementById('wib-date').innerText = dateStr;
+
+            // Calculate countdown to next 00:00 WIB
+            const secondsPassed = h * 3600 + m * 60 + s;
+            const secondsRemaining = 86400 - secondsPassed;
+
+            const rh = Math.floor(secondsRemaining / 3600);
+            const rm = Math.floor((secondsRemaining % 3600) / 60);
+            const rs = secondsRemaining % 60;
+
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('reset-countdown').innerText = `${pad(rh)}j ${pad(rm)}m ${pad(rs)}d`;
+
+            // Check auto reset every second tick in case midnight passes live
+            checkAutoReset();
+            renderUIStateOnly();
+        }
+
+        function toggleKerjaHour(idx) {
+            const item = state.kerjaHours[idx];
+            item.checked = !item.checked;
+            if (item.checked) {
+                const { timeStr } = getWIBTimeComponents();
+                item.time = timeStr;
+            } else {
+                item.time = '';
+            }
+            saveState();
+            renderKerjaHours();
+            updateProgressSummary();
+        }
+
+        function renderKerjaHours() {
+            const container = document.getElementById('kerja-hours-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let checkedCount = 0;
+            state.kerjaHours.forEach((h, idx) => {
+                if (h.checked) checkedCount++;
+                const hourCard = document.createElement('div');
+                hourCard.className = `p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col justify-between ${
+                    h.checked 
+                    ? 'bg-blue-500/15 border-blue-500/40 text-blue-300 shadow-sm' 
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                }`;
+                hourCard.onclick = () => toggleKerjaHour(idx);
+
+                hourCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider">Jam ${idx + 1}</span>
+                        <i class="fa-solid ${h.checked ? 'fa-circle-check text-blue-400' : 'fa-circle text-slate-700'} text-xs"></i>
+                    </div>
+                    <div class="text-[10px] font-mono mt-1 ${h.checked ? 'text-blue-300 font-medium' : 'text-slate-600'}">
+                        ${h.checked ? `<i class="fa-regular fa-clock text-[9px] mr-0.5"></i> ${h.time}` : 'Belum'}
+                    </div>
+                `;
+                container.appendChild(hourCard);
+            });
+
+            document.getElementById('kerja-summary').innerText = `${checkedCount} dari 8 Jam Selesai`;
+            const badge = document.getElementById('kerja-badge');
+            if (checkedCount === 8) {
+                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/40";
+                badge.innerText = "Lengkap ✓";
+            } else {
+                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-800 text-slate-400 border border-slate-700";
+                badge.innerText = `${checkedCount} / 8 Jam`;
+            }
+        }
+
+        function renderWaterGlasses() {
+            const container = document.getElementById('water-cups-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= 8; i++) {
+                const isActive = i <= state.waterCount;
+                const glass = document.createElement('button');
+                glass.onclick = () => setWaterDirect(i);
+                glass.className = `flex flex-col items-center justify-center p-2 rounded-lg transition-all ${
+                    isActive 
+                    ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' 
+                    : 'bg-slate-900 text-slate-700 border border-slate-800 hover:text-slate-500'
+                }`;
+                glass.innerHTML = `
+                    <i class="fa-solid fa-glass-water text-base"></i>
+                    <span class="text-[10px] mt-1 font-mono font-bold">${i}</span>
+                `;
+                container.appendChild(glass);
+            }
+
+            document.getElementById('water-count-text').innerText = `${state.waterCount} dari 8 Gelas (${state.waterCount * 250} ml)`;
+        }
+
+        function renderPrayers() {
+            const prayers = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+            let count = 0;
+            prayers.forEach(p => {
+                const btn = document.getElementById(`prayer-${p}`);
+                if (state.prayers[p]) {
+                    count++;
+                    btn.className = "prayer-btn py-2 px-1 rounded-lg border border-emerald-500/40 bg-emerald-500/20 text-emerald-400 text-xs font-semibold text-center transition-all shadow-sm";
+                } else {
+                    btn.className = "prayer-btn py-2 px-1 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 text-xs font-medium text-center transition-all";
+                }
+            });
+
+            document.getElementById('sholat-status-text').innerText = `${count}/5 Sholat Terlaksana`;
+            const badge = document.getElementById('sholat-badge');
+            if (count === 5) {
+                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+                badge.innerText = "Lengkap ✓";
+            } else {
+                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-800 text-slate-400 border border-slate-700";
+                badge.innerText = `${5 - count} Tersisa`;
+            }
+        }
+
+        function renderUIStateOnly() {
+            // Update single habits checkboxes
+            Object.keys(state.habits).forEach(key => {
+                const checkbox = document.getElementById(`check-${key}`);
+                if (checkbox) {
+                    checkbox.checked = state.habits[key];
+                }
+            });
+
+            renderKerjaHours();
+            renderPrayers();
+            renderWaterGlasses();
+            updateProgressSummary();
+        }
+
+        function renderUI() {
+            renderUIStateOnly();
+        }
+
+        function updateProgressSummary() {
+            // Produktif Calculation (7 items): 5 habits + kerja (is 1 if 8/8) + sholat (is 1 if 5/5) + water (is 1 if 8/8)
+            const prodHabitKeys = ['baca', 'konten', 'olahraga', 'jurnaling'];
+            let prodCompleted = prodHabitKeys.filter(k => state.habits[k]).length;
+            
+            // Kerja 8 Jam
+            const kerjaCompletedCount = state.kerjaHours.filter(h => h.checked).length;
+            if (kerjaCompletedCount === 8) prodCompleted += 1;
+            else if (kerjaCompletedCount > 0) prodCompleted += (kerjaCompletedCount / 8);
+
+            // Prayer count
+            const prayerCompletedCount = Object.values(state.prayers).filter(Boolean).length;
+            if (prayerCompletedCount === 5) prodCompleted += 1;
+            else if (prayerCompletedCount > 0) prodCompleted += (prayerCompletedCount / 5);
+
+            // Water count
+            if (state.waterCount >= 8) prodCompleted += 1;
+            else if (state.waterCount > 0) prodCompleted += (state.waterCount / 8);
+
+            const totalProdMax = 7;
+            const prodPercent = Math.min(100, Math.round((prodCompleted / totalProdMax) * 100));
+
+            document.getElementById('productive-count').innerText = `${Math.floor(prodCompleted)} / 7 selesai`;
+            document.getElementById('productive-bar').style.width = `${prodPercent}%`;
+
+            // Hiburan Calculation (3 items)
+            const entKeys = ['ml', 'smash', 'catur'];
+            const entCompleted = entKeys.filter(k => state.habits[k]).length;
+            const totalEntMax = 3;
+            const entPercent = Math.round((entCompleted / totalEntMax) * 100);
+
+            document.getElementById('entertainment-count').innerText = `${entCompleted} / 3 selesai`;
+            document.getElementById('entertainment-bar').style.width = `${entPercent}%`;
+
+            // Overall Total Progress
+            const totalItems = totalProdMax + totalEntMax;
+            const overallPercent = Math.round(((prodCompleted + entCompleted) / totalItems) * 100);
+
+            document.getElementById('overall-percent').innerText = `${overallPercent}%`;
+            document.getElementById('overall-progress-bar').style.width = `${overallPercent}%`;
+        }
+
+        function toggleHabit(key) {
+            const checkbox = document.getElementById(`check-${key}`);
+            if (checkbox) {
+                state.habits[key] = checkbox.checked;
+                saveState();
+                updateProgressSummary();
+            }
+        }
+
+        function togglePrayer(prayerName) {
+            state.prayers[prayerName] = !state.prayers[prayerName];
+            saveState();
+            renderPrayers();
+            updateProgressSummary();
+        }
+
+        function changeWater(delta) {
+            state.waterCount = Math.max(0, Math.min(8, state.waterCount + delta));
+            saveState();
+            renderWaterGlasses();
+            updateProgressSummary();
+        }
+
+        function setWaterDirect(count) {
+            if (state.waterCount === count) {
+                state.waterCount = count - 1;
+            } else {
+                state.waterCount = count;
+            }
+            saveState();
+            renderWaterGlasses();
+            updateProgressSummary();
+        }
+
+        /* Calculator Logic */
+        let calcExpr = '';
+
+        function updateCalcDisplay() {
+            const display = document.getElementById('calc-display');
+            display.innerText = calcExpr === '' ? '0' : calcExpr;
+        }
+
+        function calcNum(val) {
+            if (calcExpr.length > 25) return;
+            calcExpr += val;
+            updateCalcDisplay();
+        }
+
+        function calcOp(op) {
+            if (calcExpr === '' && op !== '-') return;
+            const lastChar = calcExpr.slice(-1);
+            if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+                calcExpr = calcExpr.slice(0, -1) + op;
+            } else {
+                calcExpr += op;
+            }
+            updateCalcDisplay();
+        }
+
+        function calcClear() {
+            calcExpr = '';
+            document.getElementById('calc-history').innerText = '';
+            updateCalcDisplay();
+        }
+
+        function calcDelete() {
+            calcExpr = calcExpr.slice(0, -1);
+            updateCalcDisplay();
+        }
+
+        function calcEquals() {
+            if (!calcExpr) return;
+            try {
+                const sanitized = calcExpr.replace(/[^0-9+\-*/%.]/g, '');
+                const result = eval(sanitized);
+                document.getElementById('calc-history').innerText = calcExpr + ' =';
+                calcExpr = String(Number.isInteger(result) ? result : result.toFixed(4));
+                updateCalcDisplay();
+            } catch (e) {
+                document.getElementById('calc-display').innerText = 'Error';
+                setTimeout(() => {
+                    calcExpr = '';
+                    updateCalcDisplay();
+                }, 1200);
+            }
+        }
+
+        /* Stopwatch Logic */
+        let swTimer = null;
+        let swStartTime = 0;
+        let swElapsedTime = 0;
+        let swIsRunning = false;
+        let swLaps = [];
+
+        function toggleStopwatch() {
+            if (swIsRunning) {
+                // Pause
+                clearInterval(swTimer);
+                swIsRunning = false;
+                document.getElementById('sw-start-btn').className = "py-3 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm";
+                document.getElementById('sw-start-icon').className = "fa-solid fa-play";
+                document.getElementById('sw-start-text').innerText = "Mulai";
+            } else {
+                // Start
+                swStartTime = Date.now() - swElapsedTime;
+                swTimer = setInterval(updateStopwatch, 50);
+                swIsRunning = true;
+                document.getElementById('sw-start-btn').className = "py-3 px-3 rounded-xl bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm";
+                document.getElementById('sw-start-icon').className = "fa-solid fa-pause";
+                document.getElementById('sw-start-text').innerText = "Jeda";
+            }
+        }
+
+        function recordLap() {
+            if (swElapsedTime === 0) return;
+            const formatted = getFormattedSwTime(swElapsedTime);
+            swLaps.unshift({ id: swLaps.length + 1, time: formatted });
+            renderLaps();
+        }
+
+        function renderLaps() {
+            const container = document.getElementById('sw-laps-container');
+            if (swLaps.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = swLaps.map(lap => `
+                <div class="flex justify-between items-center bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <span class="text-purple-400 font-semibold">Lap ${lap.id}</span>
+                    <span class="text-slate-200">${lap.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function resetStopwatch() {
+            clearInterval(swTimer);
+            swIsRunning = false;
+            swElapsedTime = 0;
+            swLaps = [];
+            document.getElementById('sw-start-btn').className = "py-3 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm";
+            document.getElementById('sw-start-icon').className = "fa-solid fa-play";
+            document.getElementById('sw-start-text').innerText = "Mulai";
+            updateSwDisplay();
+            renderLaps();
+        }
+
+        function updateStopwatch() {
+            swElapsedTime = Date.now() - swStartTime;
+            updateSwDisplay();
+        }
+
+        function getFormattedSwTime(totalMs) {
+            const hrs = Math.floor(totalMs / 3600000);
+            const mins = Math.floor((totalMs % 3600000) / 60000);
+            const secs = Math.floor((totalMs % 60000) / 1000);
+            const ms = Math.floor((totalMs % 1000) / 100);
+
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(hrs)}:${pad(mins)}:${pad(secs)}.${ms}`;
+        }
+
+        function updateSwDisplay() {
+            const totalMs = swElapsedTime;
+            const hrs = Math.floor(totalMs / 3600000);
+            const mins = Math.floor((totalMs % 3600000) / 60000);
+            const secs = Math.floor((totalMs % 60000) / 1000);
+            const ms = Math.floor((totalMs % 1000) / 100);
+
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('sw-display').innerHTML = `${pad(hrs)}:${pad(mins)}:${pad(secs)}<span class="text-xl text-purple-500/70">.${ms}</span>`;
+        }
+
+        function showToast(msg, icon = 'fa-circle-check', iconColor = 'text-emerald-400') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            toastIcon.className = `fa-solid ${icon} ${iconColor} text-lg`;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        window.onload = function() {
+            loadState();
+            renderUI();
+            updateClockAndCountdown();
+            setInterval(updateClockAndCountdown, 1000);
+        };
+    </script>
+</body>
+</html>
